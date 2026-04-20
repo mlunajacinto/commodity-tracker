@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Contract Baselines — Commodity Tracker</title>
+  <style>
+    body { font-family: sans-serif; max-width: 560px; margin: 2rem auto; padding: 0 1rem; }
+    h1 { font-size: 1.2rem; }
+    .back { font-size: 0.85rem; margin-bottom: 1rem; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 1.5rem; }
+    th, td { text-align: left; padding: 0.4rem 0.5rem; border-bottom: 1px solid #e5e7eb; }
+    th { font-size: 0.75rem; color: #9ca3af; }
+    label { display: block; font-size: 0.875rem; margin-bottom: 0.25rem; margin-top: 0.75rem; }
+    select, input[type="number"], input[type="date"] {
+      width: 100%; padding: 0.4rem 0.5rem; border: 1px solid #d1d5db;
+      border-radius: 4px; font-size: 0.9rem; box-sizing: border-box;
+    }
+    button {
+      margin-top: 1rem; padding: 0.5rem 1.2rem;
+      background: #1d4ed8; color: white; border: none;
+      border-radius: 4px; cursor: pointer; font-size: 0.9rem;
+    }
+    .errors {
+      color: #b91c1c; background: #fee2e2; padding: 0.75rem;
+      border-radius: 4px; margin-bottom: 1rem; font-size: 0.875rem;
+    }
+  </style>
+</head>
+<body>
+  <p class="back"><a href="/">← Dashboard</a></p>
+  <h1>Contract Baselines</h1>
+
+  <table>
+    <thead><tr><th>Metal</th><th>Locked price (USD/mt)</th><th>Locked date</th></tr></thead>
+    <tbody>
+    {% for metal in metals %}
+      <tr>
+        <td style="text-transform:capitalize">{{ metal }}</td>
+        {% if current[metal] %}
+          <td>${{ "%.2f"|format(current[metal].baseline_price) }}</td>
+          <td>{{ current[metal].baseline_date }}</td>
+        {% else %}
+          <td colspan="2" style="color:#9ca3af">No baseline set</td>
+        {% endif %}
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  {% if errors %}
+  <div class="errors">{% for e in errors %}<div>{{ e }}</div>{% endfor %}</div>
+  {% endif %}
+
+  <form method="POST" action="/contracts">
+    <label for="metal">Metal</label>
+    <select name="metal" id="metal">
+      {% for m in metals %}
+        <option value="{{ m }}"
+          {% if form_values and form_values.metal == m %}selected{% endif %}>
+          {{ m|capitalize }}
+        </option>
+      {% endfor %}
+    </select>
+
+    <label for="baseline_price">Baseline price (USD/mt)</label>
+    <input type="number" name="baseline_price" id="baseline_price"
+           step="0.01" min="0.01"
+           value="{{ form_values.baseline_price if form_values else '' }}"
+           placeholder="e.g. 2450.00">
+
+    <label for="baseline_date">Locked date</label>
+    <input type="date" name="baseline_date" id="baseline_date"
+           value="{{ form_values.baseline_date if form_values else '' }}">
+
+    <button type="submit">Save baseline</button>
+  </form>
+</body>
+</html>

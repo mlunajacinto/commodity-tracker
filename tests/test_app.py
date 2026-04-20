@@ -45,3 +45,46 @@ def test_dashboard_has_all_three_metals(client):
 def test_dashboard_has_recommendation_badge(client):
     resp = client.get("/")
     assert b"badge-" in resp.data
+
+
+def test_contracts_page_returns_200(client):
+    resp = client.get("/contracts")
+    assert resp.status_code == 200
+
+
+def test_contracts_page_shows_metals(client):
+    resp = client.get("/contracts")
+    body = resp.data.decode().lower()
+    assert "steel" in body
+    assert "aluminum" in body
+    assert "copper" in body
+
+
+def test_add_contract_valid_redirects_to_dashboard(client):
+    resp = client.post("/contracts", data={
+        "metal": "copper",
+        "baseline_price": "9500.00",
+        "baseline_date": "2025-01-01",
+    })
+    assert resp.status_code == 302
+    assert resp.headers["Location"] in ("/", "http://localhost/")
+
+
+def test_add_contract_invalid_price_shows_error(client):
+    resp = client.post("/contracts", data={
+        "metal": "copper",
+        "baseline_price": "-10",
+        "baseline_date": "2025-01-01",
+    })
+    assert resp.status_code == 200
+    assert b"positive number" in resp.data
+
+
+def test_add_contract_future_date_shows_error(client):
+    resp = client.post("/contracts", data={
+        "metal": "steel",
+        "baseline_price": "600.00",
+        "baseline_date": "2099-01-01",
+    })
+    assert resp.status_code == 200
+    assert b"future" in resp.data
