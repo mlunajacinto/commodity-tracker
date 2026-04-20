@@ -18,6 +18,8 @@ def calculate_escalated_price(
 
 
 def calculate_contract_delta(current_price: float, escalated_price: float) -> float:
+    if escalated_price == 0:
+        return 0.0
     return ((current_price - escalated_price) / escalated_price) * 100
 
 

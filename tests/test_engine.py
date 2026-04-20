@@ -76,3 +76,7 @@ def test_recommendation_watch():
 
 def test_recommendation_renegotiate():
     assert get_recommendation(8.1) == "RENEGOTIATE"
+
+
+def test_delta_escalated_price_zero():
+    assert calculate_contract_delta(1000.0, 0.0) == 0.0
