@@ -1,6 +1,6 @@
 import os
 import sqlite3
-from datetime import datetime
+from datetime import datetime, timezone
 
 DB_PATH = os.getenv("DB_PATH", "commodity_tracker.db")
 
@@ -79,7 +79,7 @@ def insert_contract(
         conn.execute(
             "INSERT INTO contracts (metal, baseline_price, baseline_date, created_at) "
             "VALUES (?, ?, ?, ?)",
-            (metal, baseline_price, baseline_date, datetime.utcnow().isoformat()),
+            (metal, baseline_price, baseline_date, datetime.now(timezone.utc).isoformat()),
         )
 
 
