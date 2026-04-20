@@ -1,15 +1,15 @@
 # Automotive Commodity Procurement Tracker
 
-Monitors LME steel, aluminum, and copper prices against supplier contract escalation rates, generating weekly buy/hold/watch/renegotiate recommendations for direct material cost reduction analysis. Modeled on the analysis Stellantis purchasing teams perform on direct material sourcing.
+Tracks LME steel, aluminum, and copper prices against supplier contract escalation rates and flags weekly BUY / HOLD / WATCH / RENEGOTIATE signals for direct material cost reduction. Built around the escalation-rate analysis Stellantis purchasing teams run on direct material sourcing.
 
 ## What It Does
 
-Three-metal dashboard showing whether current spot prices are running above or below what a PPI-indexed contract escalation clause would predict — so a procurement analyst can quickly see whether to accelerate volume commitments, hold, or trigger a renegotiation clause.
+A three-metal dashboard comparing current spot prices to what a PPI-indexed contract escalation clause predicts. A procurement analyst can see at a glance whether to accelerate volume commitments, hold, or trigger a renegotiation.
 
-- **BUY** — market materially below escalation rate; opportunistic volume increase
+- **BUY** — market below escalation rate; opportunistic volume increase
 - **HOLD** — market in line with contract escalation
 - **WATCH** — market elevated; monitor trajectory
-- **RENEGOTIATE** — market significantly above contract; escalation clause review warranted
+- **RENEGOTIATE** — market above contract; escalation clause review warranted
 
 ## Data Sources
 
@@ -47,10 +47,10 @@ Get a free FRED API key at https://fred.stlouisfed.org/docs/api/api_key.html —
 python -m pytest tests/ -v
 ```
 
-23 tests covering all engine logic, Flask routes, and edge cases.
+23 tests covering engine logic, Flask routes, and edge cases.
 
-## Interview Context
+## Background
 
-The escalation formula (`escalated = baseline × PPI_current / PPI_at_baseline`) is the standard automotive contract mechanism. The delta analysis shows how far spot prices have drifted from what the contract clause predicts — which is the core signal for a direct material cost reduction review.
+The escalation formula (`escalated = baseline × PPI_current / PPI_at_baseline`) is the standard automotive contract mechanism. The delta shows how far spot prices have moved from what the contract clause predicts, which is the core signal in direct material cost reduction analysis.
 
-Limitation: LME spot prices don't reflect delivery premiums, freight, or alloy surcharges in actual OEM contracts — they're a directional signal, not a billing price.
+Note: LME spot prices don't reflect delivery premiums, freight, or alloy surcharges in OEM contracts. They're directional, not a billing price.
