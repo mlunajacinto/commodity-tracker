@@ -77,5 +77,20 @@ def add_contract():
     return redirect(url_for("dashboard"))
 
 
+@app.route("/refresh", methods=["POST"])
+def refresh_prices():
+    from datetime import date
+    today = date.today().isoformat()
+    from fetchers import fetch_copper_spot, fetch_ppi_series
+    copper_spot = fetch_copper_spot()
+    if copper_spot:
+        db.insert_price("copper", today, copper_spot, "live")
+    for metal in METALS:
+        series = fetch_ppi_series(metal)
+        for date_str, value in series:
+            db.insert_ppi(metal, date_str, value)
+    return redirect(url_for("dashboard"))
+
+
 if __name__ == "__main__":
     app.run(debug=True)
