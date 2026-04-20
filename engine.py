@@ -15,3 +15,18 @@ def calculate_escalated_price(
     if ppi_at_baseline == 0:
         return baseline_price
     return baseline_price * (ppi_current / ppi_at_baseline)
+
+
+def calculate_contract_delta(current_price: float, escalated_price: float) -> float:
+    return ((current_price - escalated_price) / escalated_price) * 100
+
+
+def get_recommendation(delta_pct: float) -> str:
+    if delta_pct <= -3.0:
+        return "BUY"
+    elif delta_pct <= 3.0:
+        return "HOLD"
+    elif delta_pct <= 8.0:
+        return "WATCH"
+    else:
+        return "RENEGOTIATE"
