@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Commodity Procurement Tracker</title>
+  <style>
+    body { font-family: sans-serif; max-width: 1000px; margin: 2rem auto; padding: 0 1rem; }
+    h1 { font-size: 1.25rem; margin-bottom: 0.2rem; }
+    .subtitle { color: #666; font-size: 0.85rem; margin-bottom: 1.5rem; }
+    .actions { display: flex; gap: 1rem; align-items: center; margin-bottom: 1.5rem; }
+    form { display: inline; }
+    button, a.btn {
+      padding: 0.4rem 0.9rem; border: 1px solid #d1d5db;
+      border-radius: 4px; background: #f9fafb; cursor: pointer;
+      text-decoration: none; color: inherit; font-size: 0.875rem;
+    }
+    .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+    .card { border: 1px solid #e5e7eb; border-radius: 6px; padding: 1.1rem; }
+    .card h2 { margin: 0 0 1rem; text-transform: capitalize; font-size: 1rem; }
+    .metric { margin-bottom: 0.6rem; }
+    .label { font-size: 0.72rem; color: #9ca3af; text-transform: uppercase; letter-spacing: 0.04em; }
+    .value { font-size: 1.05rem; font-weight: 600; }
+    .delta-pos { color: #dc2626; }
+    .delta-neg { color: #16a34a; }
+    .badge {
+      display: inline-block; padding: 0.2rem 0.65rem;
+      border-radius: 4px; font-size: 0.78rem; font-weight: 700;
+      margin: 0.5rem 0 0.25rem;
+    }
+    .badge-BUY         { background: #dbeafe; color: #1d4ed8; }
+    .badge-HOLD        { background: #f3f4f6; color: #374151; }
+    .badge-WATCH       { background: #fef3c7; color: #92400e; }
+    .badge-RENEGOTIATE { background: #fee2e2; color: #b91c1c; }
+    .rationale { font-size: 0.78rem; color: #6b7280; }
+    .no-baseline { font-size: 0.85rem; color: #9ca3af; margin-top: 0.5rem; }
+    .updated { font-size: 0.68rem; color: #d1d5db; margin-top: 0.9rem; }
+  </style>
+</head>
+<body>
+  <h1>Commodity Procurement Tracker</h1>
+  <p class="subtitle">LME steel, aluminum, and copper vs. contract escalation rates</p>
+
+  <div class="actions">
+    <form method="POST" action="/refresh">
+      <button type="submit">↻ Refresh prices</button>
+    </form>
+    <a class="btn" href="/contracts">+ Add contract baseline</a>
+  </div>
+
+  <div class="cards">
+  {% for b in briefs %}
+    <div class="card">
+      <h2>{{ b.metal }}</h2>
+
+      <div class="metric">
+        <div class="label">Current price (USD/mt)</div>
+        <div class="value">
+          {% if b.current_price is not none %}${{ "%.2f"|format(b.current_price) }}
+          {% else %}—{% endif %}
+        </div>
+      </div>
+
+      <div class="metric">
+        <div class="label">4-wk avg / 12-wk avg</div>
+        <div class="value">
+          {% if b.ma4 is not none %}${{ "%.0f"|format(b.ma4) }}{% else %}—{% endif %}
+          &nbsp;/&nbsp;
+          {% if b.ma12 is not none %}${{ "%.0f"|format(b.ma12) }}{% else %}—{% endif %}
+        </div>
+      </div>
+
+      {% if b.escalated_price is not none %}
+      <div class="metric">
+        <div class="label">Contract escalated price</div>
+        <div class="value">${{ "%.2f"|format(b.escalated_price) }}</div>
+      </div>
+
+      <div class="metric">
+        <div class="label">Market vs. contract</div>
+        <div class="value {% if b.delta_pct > 0 %}delta-pos{% else %}delta-neg{% endif %}">
+          {{ "%+.1f"|format(b.delta_pct) }}%
+        </div>
+      </div>
+
+      <div>
+        <span class="badge badge-{{ b.recommendation }}">{{ b.recommendation }}</span>
+      </div>
+      <div class="rationale">{{ b.rationale }}</div>
+
+      {% else %}
+      <div class="no-baseline">
+        No contract baseline —
+        <a href="/contracts">add one</a>
+      </div>
+      {% endif %}
+
+      <div class="updated">Last updated: {{ b.last_updated or "—" }}</div>
+    </div>
+  {% endfor %}
+  </div>
+</body>
+</html>
