@@ -1,0 +1,17 @@
+[
+  {
+    "metal": "steel",
+    "baseline_price": 580.0,
+    "baseline_date": "2025-04-01"
+  },
+  {
+    "metal": "aluminum",
+    "baseline_price": 2450.0,
+    "baseline_date": "2025-10-01"
+  },
+  {
+    "metal": "copper",
+    "baseline_price": 9200.0,
+    "baseline_date": "2025-07-01"
+  }
+]
