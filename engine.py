@@ -83,7 +83,7 @@ def generate_brief(
                 ppi_at_baseline = val
         ppi_current = ppi_series[-1][1] if ppi_series else None
 
-        if ppi_at_baseline and ppi_current:
+        if ppi_at_baseline is not None and ppi_current is not None:
             escalated_price = calculate_escalated_price(
                 contract["baseline_price"], ppi_at_baseline, ppi_current
             )
